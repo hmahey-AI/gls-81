@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLS 81: what will your flat rent for?</title>
+<meta name="description" content="Compare rent quotes from brokers for your flat type and contact them directly.">
+<style>
+@font-face {
+  font-family: "Anek Latin";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/anek-latin@6.0.2/files/anek-latin-latin-standard-normal.woff2") format("woff2");
+  font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+}
+/* The rupee sign sits in the extended file */
+@font-face {
+  font-family: "Anek Latin";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/anek-latin@6.0.2/files/anek-latin-latin-ext-standard-normal.woff2") format("woff2");
+  font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+  unicode-range: U+20A0-20C0;
+}
+:root {
+  --wall: #E4EBEE; --paper: #FFFFFF; --ink: #17263C; --muted: #50617A;
+  --line: #BECAD3; --enamel: #0F3F9E; --enamel-deep: #0A2E78; --marigold: #F7B500; --go: #0A6B45;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 400 1.0625rem/1.5 "Anek Latin", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+button, input { font: inherit; color: inherit; }
+button, label, a { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+.sample { background: var(--marigold); padding: 8px 0; font-weight: 500; }
+header { padding: 20px 0 0; font-weight: 600; }
+
+main.wrap { display: grid; gap: 40px; padding-top: 24px; padding-bottom: 56px; }
+h1 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: 1.02; font-weight: 700; font-stretch: 82%; text-wrap: balance; }
+
+/* Door plate: the flat number field */
+.plate { margin-top: 24px; background: var(--enamel); color: #fff; border-radius: 10px; padding: 12px; }
+.plate-in { border: 2px solid rgba(255,255,255,.85); border-radius: 4px; padding: 12px 16px 14px; display: grid; grid-template-columns: 1fr auto 2.1fr; column-gap: 10px; align-items: end; }
+.plate label { display: block; font-size: 1rem; }
+.plate input { width: 100%; min-width: 0; background: var(--enamel-deep); border: 0; border-radius: 3px; padding: 6px 8px 0; color: #fff; text-align: center; font-weight: 700; font-stretch: 78%; font-size: clamp(3rem, 15vw, 4.4rem); line-height: 1.1; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.plate input::placeholder { color: #86A0D6; opacity: 1; }
+.dash { font-size: 3rem; line-height: 1.5; font-weight: 700; }
+.hint { color: var(--muted); margin-top: 8px; }
+
+.step { margin-top: 28px; }
+legend, h2 { padding: 0; font-size: 1.3rem; font-weight: 650; line-height: 1.25; }
+
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.levels label { position: relative; text-align: center; padding: 11px 4px 8px; cursor: pointer; background: var(--paper); font-weight: 500; }
+.levels label + label { border-left: 1.5px solid var(--ink); }
+.levels input, .types input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.levels label:has(:checked) { background: var(--ink); color: #fff; }
+.levels label:has(:focus-visible), .types label:has(:focus-visible) { outline: 3px solid var(--marigold); outline-offset: -4px; }
+
+.types { margin-top: 10px; border-top: 1.5px solid var(--ink); }
+.types label { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 10px 9px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.types b { display: block; font-weight: 600; }
+.types small { font-size: .95rem; color: var(--muted); }
+.types .range { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.types label:hover { background: #D8E2E7; }
+.types label:has(:checked) { background: var(--enamel); color: #fff; }
+.types label:has(:checked) small { color: #DCE6FA; }
+
+#results { scroll-margin-top: 16px; }
+.head h2 { font-size: 1.6rem; font-stretch: 88%; font-weight: 700; }
+.big { font-size: clamp(2.1rem, 9vw, 3rem); font-weight: 700; font-stretch: 82%; line-height: 1.1; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.rail { position: relative; height: 46px; margin: 8px 10px 0; }
+.rail::before { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--ink); }
+.dot { position: absolute; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--enamel); border: 2px solid var(--wall); }
+.mid { position: absolute; bottom: 0; width: 4px; margin-left: -2px; height: 34px; background: var(--marigold); outline: 1px solid var(--ink); }
+.note { color: var(--muted); margin-top: 6px; max-width: 62ch; }
+.details { margin-top: 24px; padding-top: 18px; border-top: 1.5px solid var(--ink); }
+.details .group { margin-top: 16px; }
+.details legend, .details .lab { font-size: 1.0625rem; font-weight: 600; display: block; }
+.levels.four { grid-template-columns: repeat(4, 1fr); margin-top: 8px; }
+.adder { display: flex; gap: 10px; margin-top: 8px; }
+.adder input { min-height: 48px; flex: 1; min-width: 0; max-width: 240px; padding: 4px 12px 0; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; }
+.adder .btn { border-color: var(--ink); background: transparent; color: var(--ink); }
+.days { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.days:empty { display: none; }
+.days button { min-height: 44px; padding: 3px 12px 0; border: 0; border-radius: 4px; background: var(--ink); color: #fff; cursor: pointer; }
+.tenants { margin-top: 8px; font-weight: 600; color: var(--go); }
+.tenants.none { font-weight: 400; color: var(--muted); }
+
+.quotes { list-style: none; margin-top: 20px; background: var(--paper); border-top: 3px solid var(--ink); }
+.quote { padding: 18px 18px 20px; border-bottom: 1px solid var(--line); }
+.top { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.quote h3 { font-size: 1.15rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.rent { font-size: 1.6rem; font-weight: 700; font-stretch: 85%; white-space: nowrap; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rent.ask { font-size: 1.05rem; font-weight: 500; color: var(--muted); }
+.facts { margin-top: 6px; color: var(--muted); overflow-wrap: anywhere; }
+.facts strong { color: var(--ink); font-weight: 600; }
+.old { display: inline-block; background: var(--marigold); color: var(--ink); padding: 2px 8px 0; margin-top: 6px; border-radius: 3px; }
+.acts { display: flex; gap: 10px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 20px 0; border-radius: 6px; border: 1.5px solid var(--go); background: var(--go); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn.alt { background: transparent; color: var(--go); }
+.btn:hover { filter: brightness(.9); }
+.btn:disabled, .adder input:disabled { opacity: .5; cursor: default; }
+
+dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 0; border-top: 6px solid var(--enamel); border-radius: 6px; padding: 20px; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgba(23,38,60,.65); }
+dialog textarea { display: block; width: 100%; min-height: 230px; margin-top: 8px; padding: 12px; border: 1.5px solid var(--ink); border-radius: 6px; font: inherit; color: inherit; background: #fff; resize: vertical; }
+dialog label { display: block; margin-top: 12px; font-weight: 600; }
+dialog .err { color: #A3201A; font-weight: 600; margin-top: 8px; }
+
+.start ol { margin: 12px 0 0; padding-left: 1.3em; max-width: 52ch; }
+.start li { margin-top: 8px; padding-left: 4px; }
+.state { background: var(--paper); border-top: 3px solid var(--ink); padding: 20px 18px; margin-top: 20px; }
+
+footer { border-top: 1.5px solid var(--ink); padding: 24px 0 48px; }
+footer .wrap { display: grid; gap: 18px; }
+footer h2 { font-size: 1.1rem; }
+footer p { max-width: 60ch; color: var(--muted); }
+
+@media (min-width: 900px) {
+  main.wrap { grid-template-columns: 430px 1fr; gap: 64px; padding-top: 36px; align-items: start; }
+  .start { padding-top: 120px; }
+  footer .wrap { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .plate input { font-size: 4.4rem; }
+}
+@media (max-width: 380px) { .levels label { font-size: .95rem; } .quote { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+
+<div class="sample" id="sampleBar" hidden><div class="wrap">Sample quotes. These brokers and rents are made up.</div></div>
+<header><div class="wrap" id="society"></div></header>
+
+<main class="wrap">
+  <form id="form" autocomplete="off">
+    <h1>What will your flat rent for?</h1>
+
+    <div class="plate">
+      <div class="plate-in">
+        <div><label for="tower">Tower</label><input id="tower" maxlength="2" placeholder="C" autocapitalize="characters" spellcheck="false"></div>
+        <div class="dash" aria-hidden="true">-</div>
+        <div><label for="unit">Flat number</label><input id="unit" maxlength="5" placeholder="1404" inputmode="numeric" aria-describedby="unitHint"></div>
+      </div>
+    </div>
+    <p class="hint" id="unitHint">Optional. Your information is confidential and brokers won't be able to see this information.</p>
+
+    <fieldset class="step">
+      <legend>How furnished is it?</legend>
+      <div class="levels" id="levels"></div>
+      <p class="hint" id="levelHint"></p>
+    </fieldset>
+
+    <fieldset class="step">
+      <legend>Choose your flat type</legend>
+      <p class="hint">Not sure? Match the carpet area on your allotment letter.</p>
+      <div class="types" id="types"></div>
+    </fieldset>
+  </form>
+
+  <section id="results">
+    <div id="summary" aria-live="polite"></div>
+    <div class="details" id="details" hidden>
+      <h2>Add details to your message</h2>
+      <p class="hint">Optional. Only the brokers you message will see these.</p>
+      <fieldset class="group">
+        <legend>When will it be ready to move in?</legend>
+        <div class="levels four" id="ready"></div>
+      </fieldset>
+      <div class="group">
+        <label class="lab" for="day">Which days can you be there for visits?</label>
+        <div class="adder"><input type="date" id="day" aria-describedby="dayHint"><button type="button" class="btn" id="addDay">Add day</button></div>
+        <p class="hint" id="dayHint" role="status"></p>
+        <ul class="days" id="days"></ul>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div><h2>About these quotes</h2><p>Brokers send in the rent they expect to get. It's an estimate, not an offer. Agree the rent and fee in writing before you sign anything.</p></div>
+  <div><h2>Who runs this</h2><p id="about"></p></div>
+  <div><h2>Want to sell?</h2><p>This site covers renting only for now. Some allotments can't be sold for a period after possession, so check your allotment terms first.</p></div>
+</div></footer>
+
+<dialog id="composer" aria-labelledby="toName">
+  <h2 id="toName"></h2>
+  <label for="msg">Edit your message</label>
+  <textarea id="msg"></textarea>
+  <p class="err" id="msgErr" role="alert" hidden>Write a message first.</p>
+  <p class="note" id="sendNote"></p>
+  <div class="acts"><a class="btn" id="send" target="_blank" rel="noopener">Send</a><button type="button" class="btn alt" id="cancel">Cancel</button></div>
+</dialog>
+
+<script>
+/* ============ SETTINGS: edit this part ============ */
+const SETTINGS = {
+  societyName: "GLS 81",
+  // Paste the published CSV link of your "Website" tab between the quotes.
+  // While this is empty, the site shows made-up sample quotes.
+  sheetCsvUrl: "",
+  about: "Run by a resident of the society. Brokers can't pay to appear higher: the newest quotes come first.",
+  flagAfterDays: 30,
+  hideAfterDays: 60,
+};
+/* ================================================== */
+
+const FLAT_TYPES = [
+  { key: "2bhk",     name: "2BHK",            carpet: "581.48" },
+  { key: "study_a",  name: "2BHK + Study-A",  carpet: "629.75" },
+  { key: "study_a1", name: "2BHK + Study-A1", carpet: "559.96" },
+  { key: "study_b",  name: "2BHK + Study-B",  carpet: "611.15" },
+  { key: "study_c",  name: "2BHK + Study-C",  carpet: "607.11" },
+];
+const LEVELS = [
+  { key: "unfurnished", name: "Unfurnished",    hint: "Bare flat with basic fittings." },
+  { key: "semi",        name: "Semi-furnished", hint: "Fans, lights, wardrobes and modular kitchen." },
+  { key: "furnished",   name: "Furnished",      hint: "Semi-furnished plus beds, sofa, fridge, washing machine and AC." },
+];
+
+const READY = [
+  { key: "soon", name: "Soon" }, { key: "30", name: "30 days" }, { key: "45", name: "45 days" }, { key: "60", name: "60 days" },
+];
+const MAX_DAYS = 6;
+
+const daysAgo = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+function sampleBroker(name, firm, age, tenants, fee, languages, rents) {
+  const b = { updated: daysAgo(age), name, firm, phone: "", rera: "", fee, languages, tenants, rents: {} };
+  FLAT_TYPES.forEach((t, i) => LEVELS.forEach((l, j) => { b.rents[t.key + "_" + l.key] = rents[i][j]; }));
+  return b;
+}
+const SAMPLE = () => [
+  sampleBroker("Amit Sharma", "Sharma Properties (sample)", 4, "Yes, they can visit within 7 days", "15 days' rent",    "Hindi, English",          [[14000,16500,21000],[15000,17500,22500],[13500,15500,20000],[14500,17000,22000],[14500,17000,22000]]),
+  sampleBroker("Gurpreet Singh", "Singh Estates (sample)", 1, "Yes, but visits need more notice", "One month's rent", "Hindi, Punjabi",          [[14500,17000,22500],[15500,18000,23500],[null,null,null],[15000,17500,23000],[15000,17500,23000]]),
+  sampleBroker("Sunita Yadav", "Yadav Homes (sample)", 11, "No, not right now", "No fee to owner",  "Hindi, English, Haryanvi",[[13000,15500,20000],[14000,16500,21000],[12500,14500,19000],[13500,16000,20500],[13500,16000,20500]]),
+  sampleBroker("Rahul Mehta", "Mehta Realtors (sample)", 38, "Yes, they can visit within 7 days", "15 days' rent",    "English, Hindi",          [[15000,19000,25000],[16000,20000,26000],[14500,18000,24000],[15500,19500,25500],[null,19500,25500]]),
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
+const range = a => Math.min(...a) === Math.max(...a) ? rupees(a[0]) : rupees(Math.min(...a)) + "–" + Math.max(...a).toLocaleString("en-IN");
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const isSample = !SETTINGS.sheetCsvUrl;
+const state = { type: "", level: "semi", brokers: [], status: "loading", ready: "", days: [] };
+
+function parseCsv(text) {
+  const rows = [[]]; let cell = "", quoted = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ",") { rows.at(-1).push(cell); cell = ""; }
+    else if (c === "\n") { rows.at(-1).push(cell); cell = ""; rows.push([]); }
+    else if (c !== "\r") cell += c;
+  }
+  rows.at(-1).push(cell);
+  return rows;
+}
+function readBrokers(text) {
+  const [head, ...rows] = parseCsv(text);
+  const keys = head.map(h => h.trim());
+  if (!keys.includes("updated") || !keys.includes("phone")) throw new Error("Not the Website tab");
+  const latest = new Map();
+  for (const row of rows) {
+    const r = Object.fromEntries(keys.map((k, i) => [k, (row[i] || "").trim()]));
+    const phone = r.phone.replace(/\D/g, "").slice(-10);
+    const d = r.updated.match(/^(\d{4})-(\d\d?)-(\d\d?)/);
+    if (!r.name || phone.length !== 10 || !d) continue;
+    const b = { ...r, phone, updated: new Date(+d[1], d[2] - 1, +d[3]), rents: {} };
+    FLAT_TYPES.forEach(t => LEVELS.forEach(l => {
+      const k = t.key + "_" + l.key, n = parseFloat((r[k] || "").replace(/[^\d.]/g, ""));
+      b.rents[k] = n > 0 ? Math.round(n) : null;
+    }));
+    if (!latest.has(phone) || latest.get(phone).updated <= b.updated) latest.set(phone, b);
+  }
+  return [...latest.values()];
+}
+const age = b => Math.round((daysAgo(0) - b.updated) / 864e5);
+const rentsFor = key => state.brokers.map(b => b.rents[key + "_" + state.level]).filter(Boolean);
+const typeOf = () => FLAT_TYPES.find(t => t.key === state.type);
+const levelOf = () => LEVELS.find(l => l.key === state.level);
+
+const dayText = iso => { const [y, m, d] = iso.split("-"); return new Date(+y, m - 1, +d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }); };
+const joinAnd = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+function readyText() {
+  if (!state.ready) return "";
+  if (state.ready === "soon") return "It will be ready to move in soon. ";
+  const d = daysAgo(-state.ready).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return `It will be ready to move in about ${state.ready} days from now, around ${d}. `;
+}
+function visitText() {
+  return state.days.length ? `I can be there for visits on ${joinAnd(state.days.map(dayText))}. Do you have tenants who could visit then?` : "Can we talk?";
+}
+function message(b) {
+  const t = typeOf(), rent = b.rents[t.key + "_" + state.level];
+  return `Hi ${b.name}, I own a ${t.name} flat (${t.carpet} sq ft carpet) in ${SETTINGS.societyName} and want to rent it out ${levelOf().name.toLowerCase()}. ` +
+    (rent ? `I saw your quote of ${rupees(rent)} a month on the society website. ` : "What monthly rent would you expect? ") +
+    readyText() + visitText();
+}
+
+function drawControls() {
+  $("levels").innerHTML = LEVELS.map(l => `<label><input type="radio" name="level" value="${l.key}" ${l.key === state.level ? "checked" : ""}>${l.name}</label>`).join("");
+  $("ready").innerHTML = READY.map(r => `<label><input type="radio" name="ready" value="${r.key}" ${r.key === state.ready ? "checked" : ""}>${r.name}</label>`).join("");
+  $("types").innerHTML = FLAT_TYPES.map(t => `<label><input type="radio" name="type" value="${t.key}" ${t.key === state.type ? "checked" : ""}><span><b>${t.name}</b><small>${t.carpet} sq ft carpet</small></span><span class="range" data-range="${t.key}"></span></label>`).join("");
+}
+function drawRanges() {
+  $("levelHint").textContent = levelOf().hint;
+  document.querySelectorAll("[data-range]").forEach(el => {
+    const r = rentsFor(el.dataset.range);
+    el.textContent = r.length ? range(r) : state.status === "ready" ? "No quotes yet" : "";
+  });
+}
+function rail(rents) {
+  const lo = Math.min(...rents), hi = Math.max(...rents);
+  if (rents.length < 3 || lo === hi) return "";
+  const pos = n => ((n - lo) / (hi - lo) * 100).toFixed(1), seen = {};
+  return `<div class="rail" aria-hidden="true"><span class="mid" style="left:${pos(median(rents))}%"></span>` +
+    rents.map(n => { const k = seen[n] = (seen[n] || 0) + 1; return `<span class="dot" style="left:${pos(n)}%;bottom:${1 + Math.min(k - 1, 2) * 13}px"></span>`; }).join("") + "</div>";
+}
+function tenantsHtml(b) {
+  const t = b.tenants || "";
+  if (!t || age(b) > SETTINGS.flagAfterDays) return ""; // too old to rely on
+  if (/^no/i.test(t)) return `<p class="tenants none">No tenants lined up right now</p>`;
+  return `<p class="tenants">${/7 days/.test(t) ? "Tenants lined up, can visit within 7 days" : "Tenants lined up, visits need more notice"}</p>`;
+}
+function quoteHtml(b, i) {
+  const rent = b.rents[state.type + "_" + state.level], old = rent && age(b) > SETTINGS.flagAfterDays;
+  const date = b.updated.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const acts = `<button type="button" class="btn" data-compose="${i}">Message on WhatsApp</button>` +
+    (isSample ? "" : `<a class="btn alt" href="tel:+91${b.phone}">Call</a>`);
+  return `<li class="quote"><div class="top"><h3>${esc(b.name)}</h3>${rent ? `<div class="rent">${rupees(rent)}</div>` : `<div class="rent ask">No quote yet</div>`}</div>
+    ${tenantsHtml(b)}<p class="facts">${b.firm ? `Firm: ${esc(b.firm)}<br>` : ""}${b.fee ? `Fee: <strong>${esc(b.fee)}</strong><br>` : ""}${b.languages ? `Speaks ${esc(b.languages)}<br>` : ""}${b.rera ? `RERA number given by broker: ${esc(b.rera)}<br>` : ""}Updated ${date}</p>
+    ${old ? `<p class="old">This rent was quoted ${age(b)} days ago. Confirm it with the broker.</p>` : ""}
+    <div class="acts">${acts}</div></li>`;
+}
+let shown = [];
+function drawResults() {
+  const box = $("summary"), t = typeOf();
+  $("list").innerHTML = ""; $("details").hidden = true;
+  if (state.status === "error") {
+    box.innerHTML = `<div class="state"><h2>Quotes didn't load</h2><p class="note">Check your connection and try again.</p><div class="acts"><button type="button" class="btn" id="retry">Try again</button></div></div>`;
+    $("retry").onclick = load; return;
+  }
+  if (state.status === "loading") { box.innerHTML = `<p class="note">Loading quotes…</p>`; return; }
+  if (!t) {
+    box.innerHTML = `<div class="start"><h2>Choose your flat type to see each broker's quote</h2><ol><li>Compare the rent, fee and date of each quote.</li><li>Message a broker on WhatsApp. Your message is written for you. Edit it, then press Send.</li><li>Speak to two or three before you choose one.</li></ol></div>`;
+    return;
+  }
+  const k = t.key + "_" + state.level, rents = rentsFor(t.key);
+  shown = [...state.brokers].sort((a, b) => !!b.rents[k] - !!a.rents[k] || b.updated - a.updated);
+  const head = `<div class="head"><h2>${t.name}, ${levelOf().name.toLowerCase()}</h2></div>`;
+  if (!shown.length) { box.innerHTML = head + `<div class="state"><h2>No broker quotes yet</h2><p class="note">Check back soon. New quotes appear here once they're approved.</p></div>`; return; }
+  box.innerHTML = head + (rents.length
+      ? `<p class="big">${range(rents)}</p>${rail(rents)}<p class="note">${rents.length === 1 ? "Monthly rent from one broker." : `Monthly rent from ${rents.length} brokers. The middle quote is ${rupees(median(rents))}.`}</p>`
+      : `<p class="note">No rents quoted for this combination yet. Ask a broker below.</p>`);
+  $("details").hidden = false;
+  drawList();
+}
+/* Redraws only the quotes, so the fields above keep focus */
+function drawList() {
+  $("list").innerHTML = `<ul class="quotes">${shown.map(quoteHtml).join("")}</ul>`;
+}
+function drawDays() {
+  const full = state.days.length >= MAX_DAYS;
+  $("days").innerHTML = state.days.map(d => `<li><button type="button" data-day="${d}" aria-label="Remove ${dayText(d)}">${dayText(d)} ×</button></li>`).join("");
+  $("addDay").disabled = $("day").disabled = full;
+  $("dayHint").textContent = full ? `You've added ${MAX_DAYS} days. Remove one to add another.` : state.days.length ? "" : "Add each day you can be at the flat.";
+}
+function draw() { drawRanges(); drawResults(); }
+
+/* Each flat type has its own shareable link, e.g. #study_c/semi */
+function readLink() {
+  const [t, l] = location.hash.slice(1).split("/");
+  state.type = FLAT_TYPES.some(x => x.key === t) ? t : "";
+  if (LEVELS.some(x => x.key === l)) state.level = l;
+}
+function saveLink() { if (state.type) try { history.replaceState(null, "", "#" + state.type + "/" + state.level); } catch (e) {} }
+
+$("form").addEventListener("submit", e => e.preventDefault());
+$("form").addEventListener("change", e => {
+  if (e.target.name === "level") state.level = e.target.value;
+  else if (e.target.name === "type") state.type = e.target.value;
+  else return;
+  saveLink(); draw();
+});
+// On phones, bring the quotes into view after a tap (not while using arrow keys)
+$("types").addEventListener("click", e => {
+  if (e.target.name === "type" && e.detail > 0 && matchMedia("(max-width: 899px)").matches)
+    setTimeout(() => $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 0);
+});
+["tower", "unit"].forEach(id => $(id).addEventListener("input", () => {
+  $(id).value = $(id).value.replace(/[^a-z0-9]/gi, "");
+}));
+$("results").addEventListener("change", e => { 
+  if (e.target.name !== "ready") return;
+  state.ready = e.target.value;
+  drawList();
+});
+/* Message editor. Edits are kept if the owner closes it, until their details change. */
+const drafts = {};
+let composing = null;
+function setSendLink() {
+  $("send").href = `https://wa.me/${isSample ? "" : "91" + composing.broker.phone}?text=${encodeURIComponent($("msg").value.trim())}`;
+}
+$("list").addEventListener("click", e => {
+  const i = e.target.dataset.compose; if (i === undefined) return;
+  const broker = shown[i], original = message(broker), key = broker.phone + original;
+  composing = { broker, key };
+  $("toName").textContent = "Message to " + broker.name;
+  $("msg").value = drafts[key] ?? original;
+  $("msgErr").hidden = true;
+  $("sendNote").textContent = isSample
+    ? "Send opens WhatsApp with this message. This broker is a sample, so you choose who gets it."
+    : `Send opens your WhatsApp chat with ${broker.name}. Press send there to deliver it.`;
+  setSendLink();
+  $("composer").showModal();
+});
+$("msg").addEventListener("input", () => { drafts[composing.key] = $("msg").value; $("msgErr").hidden = true; setSendLink(); });
+$("send").addEventListener("click", e => {
+  if (!$("msg").value.trim()) { e.preventDefault(); $("msgErr").hidden = false; $("msg").focus(); return; }
+  setTimeout(() => $("composer").close(), 0);
+});
+$("cancel").addEventListener("click", () => $("composer").close());
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+$("day").min = isoDate(daysAgo(0));
+$("addDay").addEventListener("click", () => {
+  const d = $("day").value;
+  if (!d) { $("dayHint").textContent = "Choose a date first."; return; }
+  if (d < $("day").min) { $("dayHint").textContent = "Choose today or a later date."; return; }
+  if (!state.days.includes(d)) state.days = [...state.days, d].sort();
+  $("day").value = ""; drawDays(); drawList();
+});
+$("days").addEventListener("click", e => {
+  const d = e.target.dataset.day; if (!d) return;
+  state.days = state.days.filter(x => x !== d); drawDays(); drawList(); $("day").focus();
+});
+addEventListener("hashchange", () => { readLink(); drawControls(); draw(); });
+
+async function load() {
+  state.status = "loading"; draw();
+  try {
+    if (isSample) state.brokers = SAMPLE();
+    else {
+      const res = await fetch(SETTINGS.sheetCsvUrl);
+      if (!res.ok) throw new Error(res.status);
+      state.brokers = readBrokers(await res.text());
+    }
+    state.brokers = state.brokers.filter(b => age(b) <= SETTINGS.hideAfterDays);
+    state.status = "ready";
+  } catch (err) { console.error(err); state.status = "error"; }
+  draw();
+}
+$("society").textContent = SETTINGS.societyName;
+$("about").textContent = SETTINGS.about;
+$("sampleBar").hidden = !isSample;
+readLink(); drawControls(); drawDays(); load();
+</script>
+</body>
+</html>
