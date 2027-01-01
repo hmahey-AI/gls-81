@@ -161,7 +161,7 @@ footer p { max-width: 60ch; color: var(--muted); }
     <div id="summary" aria-live="polite"></div>
     <div class="details" id="details" hidden>
       <h2>Add details to your message</h2>
-      <p class="hint">Optional. Only the brokers you message will see these.</p>
+      <p class="hint">Optional. These are only shared when you send the message.</p>
       <fieldset class="group">
         <legend>When will it be ready to move in?</legend>
         <div class="levels four" id="ready"></div>
@@ -199,6 +199,8 @@ const SETTINGS = {
   // Paste the published CSV link of your "Website" tab between the quotes.
   // While this is empty, the site shows made-up sample quotes.
   sheetCsvUrl: "",
+  // Used for the sample brokers only. Real brokers use the number from their form.
+  demoNumber: "7838078206",
   about: "Run by a resident of the society. Brokers can't pay to appear higher: the newest quotes come first.",
   flagAfterDays: 30,
   hideAfterDays: 60,
@@ -225,7 +227,7 @@ const MAX_DAYS = 6;
 
 const daysAgo = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
 function sampleBroker(name, firm, age, tenants, fee, languages, rents) {
-  const b = { updated: daysAgo(age), name, firm, phone: "", rera: "", fee, languages, tenants, rents: {} };
+  const b = { updated: daysAgo(age), name, firm, phone: SETTINGS.demoNumber, rera: "", fee, languages, tenants, rents: {} };
   FLAT_TYPES.forEach((t, i) => LEVELS.forEach((l, j) => { b.rents[t.key + "_" + l.key] = rents[i][j]; }));
   return b;
 }
@@ -329,7 +331,7 @@ function quoteHtml(b, i) {
   const rent = b.rents[state.type + "_" + state.level], old = rent && age(b) > SETTINGS.flagAfterDays;
   const date = b.updated.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   const acts = `<button type="button" class="btn" data-compose="${i}">Message on WhatsApp</button>` +
-    (isSample ? "" : `<a class="btn alt" href="tel:+91${b.phone}">Call</a>`);
+    `<a class="btn alt" href="tel:+91${b.phone}">Call</a>`;
   return `<li class="quote"><div class="top"><h3>${esc(b.name)}</h3>${rent ? `<div class="rent">${rupees(rent)}</div>` : `<div class="rent ask">No quote yet</div>`}</div>
     ${tenantsHtml(b)}<p class="facts">${b.firm ? `Firm: ${esc(b.firm)}<br>` : ""}${b.fee ? `Fee: <strong>${esc(b.fee)}</strong><br>` : ""}${b.languages ? `Speaks ${esc(b.languages)}<br>` : ""}${b.rera ? `RERA number given by broker: ${esc(b.rera)}<br>` : ""}Updated ${date}</p>
     ${old ? `<p class="old">This rent was quoted ${age(b)} days ago. Confirm it with the broker.</p>` : ""}
@@ -402,7 +404,7 @@ $("results").addEventListener("change", e => {
 const drafts = {};
 let composing = null;
 function setSendLink() {
-  $("send").href = `https://wa.me/${isSample ? "" : "91" + composing.broker.phone}?text=${encodeURIComponent($("msg").value.trim())}`;
+  $("send").href = `https://wa.me/91${composing.broker.phone}?text=${encodeURIComponent($("msg").value.trim())}`;
 }
 $("list").addEventListener("click", e => {
   const i = e.target.dataset.compose; if (i === undefined) return;
@@ -411,9 +413,7 @@ $("list").addEventListener("click", e => {
   $("toName").textContent = "Message to " + broker.name;
   $("msg").value = drafts[key] ?? original;
   $("msgErr").hidden = true;
-  $("sendNote").textContent = isSample
-    ? "Send opens WhatsApp with this message. This broker is a sample, so you choose who gets it."
-    : `Send opens your WhatsApp chat with ${broker.name}. Press send there to deliver it.`;
+  $("sendNote").textContent = `Send opens your WhatsApp chat with ${broker.name}. Press send there to deliver it.`;
   setSendLink();
   $("composer").showModal();
 });
